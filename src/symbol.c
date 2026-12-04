@@ -290,9 +290,9 @@ int hashit(char* name)
 	{
 		/* Hash function is XOR of successive characters, randomized by
 		 * the hash table. */
-		hash1 ^= randomNumbers[(int)*name++];
+		hash1 ^= randomNumbers[(unsigned char)*name++];
 		if (*name != 0)
-			hash2 ^= randomNumbers[(int)*name++];
+			hash2 ^= randomNumbers[(unsigned char)*name++];
 	}
 	return ((hash1 << 8) | hash2) % HSIZE;
 }
@@ -1105,6 +1105,8 @@ int macro_subst(char* name, char* in, macro_line* args, int max) {
 	   %$(LABEL): parameter is a string     (parameter # is label addr)
 	*/
 	while (*look) {
+		if (walk > buf + sizeof(buf) - 12)
+			fatal_error("Expression parse buffer overflow");
 		if (*look == '%') { /* time to substitute a parameter */
 			if (*(look + 1) == '%') {
 				*walk++ = *look++;
@@ -1158,6 +1160,8 @@ int macro_subst(char* name, char* in, macro_line* args, int max) {
 				if (pnum == 0) {
 					if (stype) {
 						snprintf(num, 256, "\"%s\"", name);
+						if (strlen(num) >= sizeof(buf) - (walk - buf))
+							fatal_error("Expression parse buffer overflow");
 						strcpy(walk, num);  /* return macro name */
 					}
 					else {
@@ -1184,10 +1188,15 @@ int macro_subst(char* name, char* in, macro_line* args, int max) {
 							i = 0;
 							while ((cmd->line[i]) && !ISALPHA(cmd->line[i]))
 								i++;
+							if (strlen(cmd->line + i) >= sizeof(buf) - (walk - buf))
+								fatal_error("Expression parse buffer overflow");
 							get_name(cmd->line + i, walk);
 						}
-						else
+						else {
+							if (strlen(cmd->line) >= sizeof(buf) - (walk - buf))
+								fatal_error("Expression parse buffer overflow");
 							strcpy(walk, cmd->line);   /* normal subst */
+						}
 
 						walk = buf + strlen(buf);
 					}

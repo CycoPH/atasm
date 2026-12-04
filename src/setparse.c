@@ -220,6 +220,8 @@ int get_signed_expression(char *str, int tp) {
   walk=buf;
   look=str;
   while(*look) {
+    if (walk > buf + sizeof(buf) - 12)
+      fatal_error("Expression parse buffer overflow");
     if (*look=='*') {
       if ((walk==buf)||((!ISDIGIT(*(walk-1)))&&(*(walk-1)!=']'))||
           (*(look+1)=='*')) {
@@ -235,6 +237,8 @@ int get_signed_expression(char *str, int tp) {
       look++;           /* skip to next char */
     } else if (ISDIGIT(*look)) {
       while(ISDIGIT(*look)) { /* Immediate value */
+        if (walk >= buf + sizeof(buf) - 1)
+          fatal_error("Expression parse buffer overflow");
         *walk++=*look++;
       }
     } else if (*look=='$') {  /* Hex value */
