@@ -1234,7 +1234,7 @@ int add_label(char *label) {
     sym=findsym(label);
     if (!sym) {
       char buf[256];
-      sprintf(buf,"Cannot find label %s", label);
+      snprintf(buf,sizeof(buf),"Cannot find label %s", label);
       fatal_error(buf);
     }
     str=get_nxt_word(PARSE_LINE_REST);
